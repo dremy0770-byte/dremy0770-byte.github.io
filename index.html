@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>수경 秀京 sookyeong</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Noto+Serif+KR:wght@200;300;400&family=DM+Mono:wght@300&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #07060f;
+      --paper: #e8e4f0;
+      --mist: #a89ec0;
+      --bloom: #8b6db5;
+      --bloom2: #6a4fa0;
+      --star: #c9bfe8;
+      --deep: #0f0d1a;
+      --fog: rgba(200,190,230,0.06);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--ink);
+      color: var(--paper);
+      font-family: 'Cormorant Garamond', 'Noto Serif KR', serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* custom cursor */
+    .cursor {
+      position: fixed;
+      width: 8px; height: 8px;
+      background: var(--star);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.08s ease, opacity 0.3s;
+      mix-blend-mode: screen;
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 32px; height: 32px;
+      border: 1px solid rgba(139,109,181,0.45);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.18s ease;
+    }
+
+    /* grain overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9997;
+      opacity: 0.35;
+    }
+
+    /* ─── HERO ─────────────────────────────────── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 10vw 10vw 8vw;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 55% at 75% 25%, rgba(100,70,160,0.22) 0%, transparent 65%),
+        radial-gradient(ellipse 40% 60% at 15% 70%, rgba(60,40,110,0.25) 0%, transparent 55%),
+        radial-gradient(ellipse 80% 50% at 50% 100%, rgba(30,20,60,0.4) 0%, transparent 60%),
+        linear-gradient(170deg, #0c0a1a 0%, #07060f 60%, #0a0814 100%);
+    }
+
+    /* star field */
+    .stars {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    .star-dot {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff;
+      animation: twinkle ease-in-out infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.1; transform: scale(1); }
+      50% { opacity: 0.75; transform: scale(1.3); }
+    }
+
+    .petal {
+      position: absolute;
+      border-radius: 50% 0 50% 0;
+      opacity: 0;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0%   { transform: translateY(-60px) rotate(0deg); opacity: 0; }
+      10%  { opacity: 0.18; }
+      90%  { opacity: 0.08; }
+      100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+
+    .hero-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-weight: 300;
+      font-size: clamp(0.6rem, 1vw, 0.75rem);
+      letter-spacing: 0.35em;
+      color: var(--mist);
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeUp 1.2s 0.3s forwards;
+    }
+
+    .hero-name {
+      font-size: clamp(3.5rem, 10vw, 9rem);
+      font-weight: 300;
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+      opacity: 0;
+      animation: fadeUp 1.4s 0.5s forwards;
+    }
+
+    .hero-name em {
+      font-style: italic;
+      color: var(--bloom);
+      display: block;
+    }
+
+    .hero-hanja {
+      font-family: 'Noto Serif KR', serif;
+      font-weight: 200;
+      font-size: clamp(0.85rem, 1.5vw, 1.1rem);
+      letter-spacing: 0.5em;
+      color: var(--mist);
+      margin-top: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 1.4s 0.8s forwards;
+    }
+
+    .hero-tagline {
+      margin-top: 3.5rem;
+      font-size: clamp(0.9rem, 1.6vw, 1.15rem);
+      font-weight: 300;
+      font-style: italic;
+      color: rgba(245,240,234,0.55);
+      max-width: 36ch;
+      line-height: 1.8;
+      opacity: 0;
+      animation: fadeUp 1.4s 1.1s forwards;
+    }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+      opacity: 0;
+      animation: fadeUp 1.2s 1.6s forwards;
+    }
+    .hero-scroll span {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      color: var(--mist);
+      text-transform: uppercase;
+    }
+    .scroll-line {
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(to bottom, var(--bloom), transparent);
+      animation: scrollPulse 2s 2s infinite;
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.3; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(1.2); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── SECTION COMMON ───────────────────────── */
+    section {
+      padding: clamp(4rem, 10vw, 8rem) clamp(2rem, 10vw, 10rem);
+      position: relative;
+    }
+
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.4em;
+      color: var(--bloom);
+      text-transform: uppercase;
+      margin-bottom: 3rem;
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+    }
+    .section-label::after {
+      content: '';
+      flex: 0 0 40px;
+      height: 1px;
+      background: var(--bloom);
+      opacity: 0.4;
+    }
+
+    /* ─── ABOUT ────────────────────────────────── */
+    #about {
+      background: linear-gradient(160deg, #0e0b1a 0%, var(--ink) 100%);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6vw;
+      align-items: center;
+    }
+
+    @media (max-width: 768px) {
+      #about { grid-template-columns: 1fr; }
+    }
+
+    .about-text h2 {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 300;
+      line-height: 1.3;
+      margin-bottom: 2rem;
+    }
+    .about-text h2 em {
+      font-style: italic;
+      color: var(--bloom);
+    }
+    .about-text p {
+      font-family: 'Noto Serif KR', serif;
+      font-weight: 200;
+      font-size: clamp(0.85rem, 1.2vw, 1rem);
+      line-height: 2.2;
+      color: rgba(245,240,234,0.65);
+      margin-bottom: 1.2rem;
+    }
+
+    .about-visual {
+      position: relative;
+      aspect-ratio: 3/4;
+      max-height: 500px;
+    }
+    .about-frame {
+      position: absolute;
+      inset: 0;
+      border: 1px solid rgba(139,109,181,0.2);
+      transform: translate(12px, 12px);
+    }
+    .about-inner {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 40% 40%, rgba(100,70,160,0.18) 0%, transparent 60%),
+        linear-gradient(160deg, #130f22 0%, #07060f 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 2rem;
+      overflow: hidden;
+    }
+    .about-inner::before {
+      content: '秀京';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -55%);
+      font-family: 'Noto Serif KR', serif;
+      font-size: clamp(5rem, 12vw, 9rem);
+      font-weight: 200;
+      color: rgba(196,123,138,0.06);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .about-stat {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      color: var(--mist);
+      line-height: 2;
+    }
+
+    /* ─── MUSIC ────────────────────────────────── */
+    #music {
+      background: var(--ink);
+    }
+
+    .music-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2px;
+      margin-top: 1rem;
+    }
+
+    .track-card {
+      background: #13101a;
+      padding: 2.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.4s;
+      cursor: pointer;
+    }
+    .track-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--bloom), transparent);      transform: scaleX(0);
+      transition: transform 0.5s ease;
+    }
+    .track-card:hover { background: #1a1424; }
+    .track-card:hover::before { transform: scaleX(1); }
+
+    .track-year {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.3em;
+      color: var(--bloom);
+      margin-bottom: 1rem;
+    }
+    .track-title {
+      font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+      font-weight: 300;
+      font-style: italic;
+      margin-bottom: 0.5rem;
+    }
+    .track-type {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      color: var(--mist);
+      margin-bottom: 2rem;
+    }
+
+    .track-links {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .track-link {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      color: rgba(245,240,234,0.4);
+      text-decoration: none;
+      text-transform: uppercase;
+      border-bottom: 1px solid rgba(245,240,234,0.15);
+      padding-bottom: 2px;
+      transition: color 0.3s, border-color 0.3s;
+    }
+    .track-link:hover {
+      color: var(--bloom);
+      border-color: var(--bloom);
+    }
+
+    /* ─── VIDEO ────────────────────────────────── */
+    #video {
+      background: #080709;
+    }
+    .video-wrap {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border: 1px solid rgba(196,123,138,0.1);
+    }
+    .video-wrap iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      border: none;
+    }
+
+    /* ─── SPOTIFY EMBED ────────────────────────── */
+    #listen {
+      background: linear-gradient(180deg, #0a080d 0%, var(--ink) 100%);
+    }
+    .spotify-wrap {
+      border-radius: 0;
+      overflow: hidden;
+      border: 1px solid rgba(139,109,181,0.18);
+    }
+
+    /* ─── CONTACT ──────────────────────────────── */
+    #contact {
+      background: var(--ink);
+      text-align: center;
+      padding-top: clamp(4rem, 10vw, 8rem);
+      padding-bottom: clamp(4rem, 10vw, 8rem);
+      position: relative;
+      overflow: hidden;
+    }
+    #contact::before {
+      content: '수경';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Noto Serif KR', serif;
+      font-size: clamp(12rem, 30vw, 24rem);
+      font-weight: 200;
+      color: rgba(139,109,181,0.04);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    #contact h2 {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 300;
+      font-style: italic;
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+    #contact p {
+      font-family: 'Noto Serif KR', serif;
+      font-weight: 200;
+      color: rgba(245,240,234,0.45);
+      font-size: 0.9rem;
+      line-height: 2;
+      margin-bottom: 3rem;
+      position: relative;
+    }
+    .contact-links {
+      display: flex;
+      justify-content: center;
+      gap: 2.5rem;
+      flex-wrap: wrap;
+      position: relative;
+    }
+    .contact-link {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--mist);
+      text-decoration: none;
+      transition: color 0.3s;
+      padding-bottom: 3px;
+      border-bottom: 1px solid transparent;
+    }
+    .contact-link:hover {
+      color: var(--bloom);
+      border-color: var(--bloom);
+    }
+
+    /* ─── NAV ──────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; right: 0;
+      padding: 2rem 3rem;
+      z-index: 100;
+      display: flex;
+      gap: 2.5rem;
+      align-items: center;
+    }
+    nav a {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: rgba(245,240,234,0.4);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    nav a:hover { color: var(--paper); }
+
+    /* ─── FOOTER ───────────────────────────────── */
+    footer {
+      border-top: 1px solid rgba(245,240,234,0.06);
+      padding: 2rem clamp(2rem, 10vw, 10rem);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    footer span {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: rgba(245,240,234,0.2);
+    }
+
+    /* ─── NOTES BOARD ──────────────────────────── */
+    #notes { background: linear-gradient(160deg, #0b091a 0%, var(--ink) 100%); }
+    .notes-password-gate { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+    .notes-write { margin-bottom: 3rem; border: 1px solid rgba(139,109,181,0.18); padding: 2rem; }
+    .notes-write.locked { display: none; }
+    .notes-input {
+      background: transparent; border: none;
+      border-bottom: 1px solid rgba(139,109,181,0.3);
+      color: var(--paper); font-family: 'Noto Serif KR', serif;
+      font-size: 0.85rem; font-weight: 200; padding: 0.5rem 0; outline: none; transition: border-color 0.3s;
+    }
+    .notes-input::placeholder { color: rgba(245,240,234,0.25); }
+    .notes-input:focus { border-color: var(--bloom); }
+    .notes-input.title-input { width: 100%; margin-bottom: 1rem; font-size: 1rem; }
+    .notes-input.body-input {
+      width: 100%; resize: none; min-height: 120px;
+      border: 1px solid rgba(139,109,181,0.2); padding: 1rem; line-height: 2;
+      margin-bottom: 1.2rem; background: rgba(139,109,181,0.04);
+    }
+    .notes-btn {
+      font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.25em;
+      text-transform: uppercase; background: transparent;
+      border: 1px solid rgba(139,109,181,0.35); color: rgba(245,240,234,0.7);
+      padding: 0.6rem 1.4rem; cursor: pointer; transition: all 0.3s;
+    }
+    .notes-btn:hover { background: rgba(139,109,181,0.12); border-color: var(--bloom); color: var(--paper); }
+    .notes-btn.unlock-btn { font-size: 0.6rem; padding: 0.5rem 1rem; }
+    .pw-input { width: 140px; font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.15em; }
+    .notes-err { font-family: 'DM Mono', monospace; font-size: 0.6rem; color: rgba(196,100,120,0.8); letter-spacing: 0.15em; margin-top: 0.4rem; display: none; }
+    .notes-list { display: flex; flex-direction: column; gap: 1px; }
+    .note-item { background: #0f0d1c; padding: 2rem 2.5rem; border-left: 2px solid transparent; transition: border-color 0.4s, background 0.3s; cursor: pointer; }
+    .note-item:hover { background: #131020; border-left-color: var(--bloom); }
+    .note-item.open { border-left-color: var(--bloom); background: #13102a; }
+    .note-header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+    .note-title { font-size: clamp(1rem, 1.8vw, 1.2rem); font-weight: 300; font-style: italic; color: rgba(245,240,234,0.88); }
+    .note-date { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.2em; color: rgba(139,109,181,0.6); white-space: nowrap; }
+    .note-body { display: none; margin-top: 1.4rem; font-family: 'Noto Serif KR', serif; font-weight: 200; font-size: 0.88rem; line-height: 2.2; color: rgba(245,240,234,0.72); white-space: pre-wrap; border-top: 1px solid rgba(139,109,181,0.1); padding-top: 1.2rem; }
+    .note-item.open .note-body { display: block; }
+    .notes-empty { font-family: 'Noto Serif KR', serif; font-weight: 200; font-size: 0.85rem; color: rgba(245,240,234,0.25); font-style: italic; text-align: center; padding: 3rem 0; }
+    .write-toggle { margin-bottom: 1.5rem; }
+
+    /* ─── DIVIDER LINE ─────────────────────────── */
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(139,109,181,0.25), transparent);
+    }
+
+    /* ─── REVEAL ───────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <nav>
+    <a href="#about">About</a>
+    <a href="#music">Music</a>
+    <a href="#notes">Notes</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+
+    <!-- petals — 보랏빛 밤 아래 떨어지는 벚꽃 -->
+    <div class="petal" style="width:7px;height:10px;background:rgba(220,190,240,0.35);top:-20px;left:8%;animation-duration:9s;animation-delay:0s;"></div>
+    <div class="petal" style="width:5px;height:8px;background:rgba(200,160,230,0.25);top:-20px;left:18%;animation-duration:13s;animation-delay:1.5s;"></div>
+    <div class="petal" style="width:6px;height:9px;background:rgba(230,200,245,0.3);top:-20px;left:30%;animation-duration:11s;animation-delay:0.4s;"></div>
+    <div class="petal" style="width:4px;height:6px;background:rgba(210,175,238,0.22);top:-20px;left:42%;animation-duration:15s;animation-delay:3s;"></div>
+    <div class="petal" style="width:8px;height:11px;background:rgba(235,210,248,0.2);top:-20px;left:55%;animation-duration:10s;animation-delay:0.9s;"></div>
+    <div class="petal" style="width:5px;height:7px;background:rgba(200,155,225,0.28);top:-20px;left:63%;animation-duration:12s;animation-delay:4.5s;"></div>
+    <div class="petal" style="width:6px;height:9px;background:rgba(225,195,242,0.25);top:-20px;left:74%;animation-duration:14s;animation-delay:2s;"></div>
+    <div class="petal" style="width:5px;height:8px;background:rgba(215,180,235,0.3);top:-20px;left:85%;animation-duration:10.5s;animation-delay:1.2s;"></div>
+    <div class="petal" style="width:4px;height:6px;background:rgba(230,205,245,0.18);top:-20px;left:93%;animation-duration:16s;animation-delay:6s;"></div>
+
+    <div style="position:relative; z-index:1;">
+      <p class="hero-eyebrow">New Age / Jazz Pianist · Producer</p>
+      <h1 class="hero-name">
+        수경<em>sookyeong</em>
+      </h1>
+      <p class="hero-hanja">秀　京</p>
+      <p class="hero-tagline">
+        쓰고, 만들고, 부른다 — 혼자서, 전부.<br>
+        <span style="opacity:0.5; font-size:0.92em;">감정의 결이 소리가 되는 곳.</span>
+      </p>
+    </div>
+
+    <div class="hero-scroll">
+      <div class="scroll-line"></div>
+      <span>scroll</span>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="about-text reveal">
+      <div class="section-label">About</div>
+      <h2>쓰는 것과<br>만드는 것<br><em>사이 어딘가.</em></h2>
+      <p>
+        작곡을 공부했고, 스트리머로 활동했으며, 지금은 혼자 모든 것을 만드는 뮤지션입니다.
+      </p>
+      <p>
+        Afreeca TV · Twitch · YouTube 3채널을 동시 송출하며 음악과 사람 사이의 거리를 좁혀왔습니다.
+        그 시절이 지나고, 이제는 온전히 소리에 집중합니다.
+      </p>
+      <p>
+        기획, 작곡, 편곡, 가사, 녹음, 발매 — 처음부터 끝까지 수경의 손을 거칩니다.
+      </p>
+    </div>
+    <div class="about-visual reveal">
+      <div class="about-frame"></div>
+      <div class="about-inner">
+        <div class="about-stat">
+          New Age / Jazz Pianist · Producer<br>
+          Solo / 1인 기획<br>
+          Seoul, Korea<br>
+          Since 2025 (as sookyeong)
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- MUSIC -->
+  <section id="music">
+    <div class="section-label reveal">Discography</div>
+    <div class="music-grid">
+
+      <div class="track-card reveal">
+        <p class="track-year">2025</p>
+        <h3 class="track-title">Cherry Blossom Rain</h3>
+        <p class="track-type">Single</p>
+        <div class="track-links">
+          <a class="track-link" href="https://open.spotify.com/track/3awOB6CVOk0BUgj3B6WQHF" target="_blank" rel="noopener">Spotify</a>
+        </div>
+      </div>
+
+      <div class="track-card reveal">
+        <p class="track-year">2025</p>
+        <h3 class="track-title">Ice.</h3>
+        <p class="track-type">Single</p>
+        <div class="track-links">
+          <a class="track-link" href="https://open.spotify.com/artist/6cfQL9azpqNrWpsPa0m51x" target="_blank" rel="noopener">Spotify</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- VIDEO -->
+  <section id="video">
+    <div class="section-label reveal">Visual</div>
+    <div class="video-wrap reveal">
+      <iframe
+        src="https://www.youtube.com/embed/iKv9O_0SQ-M"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+        title="수경 sookyeong - 영상"
+      ></iframe>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- LISTEN -->
+  <section id="listen">
+    <div class="section-label reveal">Listen</div>
+    <div class="spotify-wrap reveal">
+      <iframe
+        src="https://open.spotify.com/embed/track/3awOB6CVOk0BUgj3B6WQHF?utm_source=generator&theme=0"
+        width="100%"
+        height="152"
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+        loading="lazy"
+        style="border:none;"
+        title="Cherry Blossom Rain on Spotify"
+      ></iframe>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- NOTES -->
+  <section id="notes">
+    <div class="section-label reveal">Notes</div>
+
+    <div class="write-toggle reveal visible">
+      <div id="pwGate" class="notes-password-gate">
+        <input class="notes-input pw-input" type="password" id="pwInput" placeholder="비밀번호" />
+        <button class="notes-btn unlock-btn" onclick="unlockWrite()">작성하기</button>
+        <span class="notes-err" id="pwErr">틀렸어요</span>
+      </div>
+    </div>
+
+    <div class="notes-write locked" id="writeArea" style="opacity:1; transform:none;">
+      <input class="notes-input title-input" type="text" id="noteTitle" placeholder="제목" maxlength="60" />
+      <textarea class="notes-input body-input" id="noteBody" placeholder="오늘의 감정을 적어요..."></textarea>
+      <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+        <button class="notes-btn" type="button" onclick="submitNote()">올리기</button>
+        <button class="notes-btn" type="button" onclick="cancelWrite()" style="opacity:0.5;">취소</button>
+      </div>
+    </div>
+
+    <div class="notes-list reveal" id="notesList">
+      <p class="notes-empty" id="notesEmpty">아직 기록이 없어요.</p>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="section-label reveal" style="justify-content:center;">Contact</div>
+    <h2 class="reveal">함께 만들고 싶다면</h2>
+    <p class="reveal">
+      음악 작업, 협업, 피처링 등 문의는 언제든 환영합니다.
+    </p>
+    <div class="contact-links reveal">
+      <a class="contact-link" href="https://www.instagram.com/grainhub_7" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;margin-right:0.4em;"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+        Instagram
+      </a>
+      <a class="contact-link" href="https://open.spotify.com/artist/6cfQL9azpqNrWpsPa0m51x" target="_blank" rel="noopener">Spotify</a>
+    </div>
+  </section>
+
+  <footer>
+    <span>수경 秀京 sookyeong</span>
+    <span>© 2025 한수경. All rights reserved.</span>
+  </footer>
+
+  <script>
+    // cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top  = e.clientY + 'px';
+      setTimeout(() => {
+        ring.style.left = e.clientX + 'px';
+        ring.style.top  = e.clientY + 'px';
+      }, 60);
+    });
+
+    // ─── NOTES ─────────────────────────────────
+    const PASS = 'sookyeong2025';
+    let notes = JSON.parse(localStorage.getItem('sookyeong_notes') || '[]');
+
+    function saveNotes() { localStorage.setItem('sookyeong_notes', JSON.stringify(notes)); }
+
+    function renderNotes() {
+      const list = document.getElementById('notesList');
+      const empty = document.getElementById('notesEmpty');
+      list.querySelectorAll('.note-item').forEach(i => i.remove());
+      if (notes.length === 0) { empty.style.display = 'block'; return; }
+      empty.style.display = 'none';
+      const isUnlocked = document.getElementById('writeArea') && !document.getElementById('writeArea').classList.contains('locked');
+      [...notes].reverse().forEach((note, revIdx) => {
+        const realIdx = notes.length - 1 - revIdx;
+        const div = document.createElement('div');
+        div.className = 'note-item';
+        div.innerHTML = `
+          <div class="note-header">
+            <span class="note-title">${note.title}</span>
+            <span class="note-date">${note.date}</span>
+          </div>
+          <div class="note-body">${note.body}</div>
+          ${isUnlocked ? `
+          <div class="note-actions" style="display:none; margin-top:1rem; gap:0.8rem; flex-wrap:wrap;">
+            <button class="notes-btn" type="button" onclick="editNote(${realIdx})" style="font-size:0.58rem; padding:0.4rem 0.9rem;">수정</button>
+            <button class="notes-btn" type="button" onclick="deleteNote(${realIdx})" style="font-size:0.58rem; padding:0.4rem 0.9rem; opacity:0.5;">삭제</button>
+          </div>` : ''}
+        `;
+        div.addEventListener('click', (e) => {
+          if (e.target.tagName === 'BUTTON') return;
+          div.classList.toggle('open');
+          const actions = div.querySelector('.note-actions');
+          if (actions) actions.style.display = div.classList.contains('open') ? 'flex' : 'none';
+        });
+        list.appendChild(div);
+      });
+    }
+
+    function deleteNote(idx) {
+      if (!confirm('삭제할까요?')) return;
+      notes.splice(idx, 1);
+      saveNotes();
+      renderNotes();
+    }
+
+    function editNote(idx) {
+      const note = notes[idx];
+      const newTitle = prompt('제목 수정:', note.title);
+      if (newTitle === null) return;
+      const newBody = prompt('내용 수정:', note.body);
+      if (newBody === null) return;
+      notes[idx].title = newTitle.trim() || note.title;
+      notes[idx].body  = newBody.trim() || note.body;
+      saveNotes();
+      renderNotes();
+    }
+
+    function unlockWrite() {
+      const val = document.getElementById('pwInput').value;
+      const err = document.getElementById('pwErr');
+      if (val === PASS) {
+        document.getElementById('pwGate').style.display = 'none';
+        document.getElementById('writeArea').classList.remove('locked');
+        err.style.display = 'none';
+        renderNotes(); // 수정/삭제 버튼 표시
+      } else {
+        err.style.display = 'block';
+        document.getElementById('pwInput').value = '';
+      }
+    }
+
+    function cancelWrite() {
+      document.getElementById('writeArea').classList.add('locked');
+      document.getElementById('pwGate').style.display = 'flex';
+      document.getElementById('pwInput').value = '';
+      document.getElementById('noteTitle').value = '';
+      document.getElementById('noteBody').value = '';
+    }
+
+    function submitNote() {
+      const titleEl = document.getElementById('noteTitle');
+      const bodyEl  = document.getElementById('noteBody');
+      if (!titleEl || !bodyEl) { alert('오류: 입력창을 찾을 수 없어요'); return; }
+      const title = titleEl.value.trim();
+      const body  = bodyEl.value.trim();
+      if (!title) { alert('제목을 입력해주세요!'); return; }
+      if (!body)  { alert('내용을 입력해주세요!'); return; }
+      const now = new Date();
+      const date = now.getFullYear() + '.' + String(now.getMonth()+1).padStart(2,'0') + '.' + String(now.getDate()).padStart(2,'0');
+      notes.push({ title: title, body: body, date: date });
+      try {
+        localStorage.setItem('sookyeong_notes', JSON.stringify(notes));
+      } catch(e) {
+        alert('저장 오류: ' + e.message);
+        return;
+      }
+      renderNotes();
+      titleEl.value = '';
+      bodyEl.value  = '';
+      alert('올라갔어요! 🌸');
+    }
+
+    document.getElementById('pwInput').addEventListener('keydown', e => { if (e.key === 'Enter') unlockWrite(); });
+    renderNotes();
+
+    // scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(el => io.observe(el));
+  </script>
+</body>
+</html>
